@@ -6,6 +6,7 @@ authors:
   - family-names: "Badaruddin"
     given-names: "M."
 version: "1.0.0"
+doi: 10.5281/zenodo.25110546
 date-released: "2026-12-12"
 repository-code: "https://github.com/badaruddin-arete/etika-bantuan-api"
 url: "https://badaruddin-arete.github.io/etika-bantuan-api/"

@@ -1,8 +1,10 @@
 # API Etika Seleksi Bantuan Sosial
 
 ![tests](https://github.com/badaruddin-arete/etika-bantuan-api/actions/workflows/tests.yml/badge.svg)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25110546.svg)](https://doi.org/10.5281/zenodo.25110546)
 
 **Portal Dokumentasi & Simulator:** [https://badaruddin-arete.github.io/etika-bantuan-api/](https://badaruddin-arete.github.io/etika-bantuan-api/)
+**Dokumentasi Kurasi (Notion):** https://salt-pisces-192.notion.site/API-Etika-Seleksi-Bantuan-Sosial-Veto-Deontologis-Kant-dan-Kalkulus-Utilitarian-Bentham-41395901f67181e08b21c92588ffb827
 
 **Antarmuka Web Pendamping:** [https://github.com/badaruddin-arete/etika-bantuan-web](https://github.com/badaruddin-arete/etika-bantuan-web)
 
