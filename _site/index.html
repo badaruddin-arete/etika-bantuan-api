@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Etika Seleksi Bantuan Sosial: portal dokumentasi dan simulator</title>
+<meta name="description" content="Spesifikasi kontrak, matriks kasus uji, dan simulator evaluasi etis seleksi bantuan sosial: veto deontologis Kant dan kalkulus utilitarian Bentham.">
+<meta name="color-scheme" content="light">
+<style>
+:root {
+  --kertas: #F6F5F0;
+  --map: #EBE9E1;
+  --tinta: #18181B;
+  --redup: #52525B;
+  --garis: #D4D2C8;
+  --hijau: #1B4332;
+  --cokelat: #92400E;
+  --merah: #991B1B;
+  --serif: Cambria, "Iowan Old Style", "Palatino Linotype", "Noto Serif", Georgia, serif;
+  --sans: "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif;
+  --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--kertas);
+  color: var(--tinta);
+  font: 16px/1.6 var(--sans);
+}
+.lembar { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+a { color: var(--hijau); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--cokelat);
+  outline-offset: 2px;
+}
+h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(1.75rem, 4vw, 2.75rem); max-width: 26ch; }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.1rem; margin: 0 0 8px; }
+h4 { font-size: 1rem; margin: 20px 0 6px; }
+p { margin: 0 0 12px; max-width: 75ch; }
+code, pre, .mono { font-family: var(--mono); font-size: 0.875em; font-variant-numeric: tabular-nums; }
+table, output, .angka { font-variant-numeric: tabular-nums; }
+
+header { padding: 48px 0 0; }
+header .sub { color: var(--redup); font-size: 1.1rem; margin-top: 12px; }
+nav { border-top: 1px solid var(--garis); border-bottom: 1px solid var(--garis); margin-top: 24px; }
+nav ul { display: flex; flex-wrap: wrap; gap: 4px 28px; list-style: none; margin: 0; padding: 10px 0; }
+
+.bagian { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 32px; padding: 40px 0; border-bottom: 1px solid var(--garis); }
+.bagian > h2 { align-self: start; }
+@media (max-width: 860px) { .bagian { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+
+.dua { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--garis); margin-bottom: 20px; }
+.dua > div { padding: 20px; }
+.dua > div + div { border-left: 1px solid var(--garis); }
+.kant { border-top: 4px solid var(--hijau); }
+.bentham { border-top: 4px solid var(--cokelat); }
+@media (max-width: 700px) {
+  .dua { grid-template-columns: 1fr; }
+  .dua > div + div { border-left: 0; border-top: 4px solid var(--cokelat); }
+}
+
+pre { background: var(--map); border: 1px solid var(--garis); padding: 12px 14px; overflow-x: auto; margin: 0 0 12px; line-height: 1.5; }
+.gulir { overflow-x: auto; margin-bottom: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { border: 1px solid var(--garis); padding: 7px 10px; text-align: left; vertical-align: top; }
+thead th { background: var(--map); font-weight: 600; }
+td.angka, th.angka { text-align: right; white-space: nowrap; }
+caption { text-align: left; color: var(--redup); padding-bottom: 6px; }
+
+.sim { display: grid; grid-template-columns: 340px minmax(0, 1fr); border: 1px solid var(--garis); }
+.sim > form { padding: 18px; border-right: 1px solid var(--garis); }
+.sim > div { padding: 18px; min-width: 0; }
+@media (max-width: 980px) {
+  .sim { grid-template-columns: minmax(0, 1fr); }
+  .sim > form { border-right: 0; border-bottom: 1px solid var(--garis); }
+}
+.preset { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+button {
+  font: inherit;
+  font-size: 0.875rem;
+  background: var(--kertas);
+  color: var(--tinta);
+  border: 1px solid var(--redup);
+  border-radius: 2px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+button:hover { background: var(--map); }
+button[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--kertas); }
+fieldset { border: 0; border-top: 1px solid var(--garis); margin: 0 0 16px; padding: 12px 0 0; }
+legend { font-family: var(--serif); font-weight: 700; padding: 0 8px 0 0; }
+.isian { display: block; margin-bottom: 10px; font-size: 0.875rem; }
+.isian input[type="number"] {
+  display: block;
+  width: 100%;
+  margin-top: 3px;
+  padding: 6px 8px;
+  font: 1rem var(--mono);
+  font-variant-numeric: tabular-nums;
+  background: #fff;
+  color: var(--tinta);
+  border: 1px solid var(--redup);
+  border-radius: 2px;
+}
+.centang { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 0.875rem; }
+.centang input { width: 18px; height: 18px; accent-color: var(--hijau); }
+.catatan { color: var(--redup); font-size: 0.85rem; }
+
+.putusan { border: 1px solid var(--garis); border-left: 8px solid var(--redup); background: var(--map); padding: 14px 18px; }
+.putusan strong { display: block; font: 700 1.6rem/1.3 var(--mono); overflow-wrap: anywhere; }
+.putusan[data-status="WAJIB_KANT"] { border-left-color: var(--hijau); }
+.putusan[data-status="WAJIB_KANT"] strong { color: var(--hijau); }
+.putusan[data-status="LOLOS_AMBANG"] { border-left-color: var(--cokelat); }
+.putusan[data-status="LOLOS_AMBANG"] strong { color: var(--cokelat); }
+.putusan[data-status="DITOLAK"], .putusan[data-status="KONFIGURASI_DITOLAK"], .putusan[data-status="MASUKAN_TIDAK_VALID"] { border-left-color: var(--merah); }
+.putusan[data-status="DITOLAK"] strong, .putusan[data-status="KONFIGURASI_DITOLAK"] strong, .putusan[data-status="MASUKAN_TIDAK_VALID"] strong { color: var(--merah); }
+.putusan p { margin: 4px 0 0; }
+
+.mistar { position: relative; height: 62px; margin: 18px 0 8px; }
+.mistar .rel { position: absolute; left: 0; right: 0; top: 22px; height: 16px; border: 1px solid var(--redup); }
+.mistar .isi { position: absolute; left: 0; top: 0; bottom: 0; background: var(--tinta); }
+.mistar .ambang { position: absolute; top: 12px; height: 30px; width: 2px; margin-left: -1px; background: var(--merah); }
+.mistar .label-ambang { position: absolute; top: -8px; transform: translateX(-50%); color: var(--merah); font-size: 0.8rem; white-space: nowrap; }
+.mistar .skala { position: absolute; left: 0; right: 0; top: 44px; display: flex; justify-content: space-between; color: var(--redup); font: 0.75rem var(--mono); }
+ol.jejak { padding-left: 22px; margin: 0; }
+ol.jejak li { margin-bottom: 8px; max-width: 75ch; }
+
+details { border: 1px solid var(--garis); margin-bottom: 10px; }
+summary { cursor: pointer; padding: 10px 14px; background: var(--map); font-family: var(--mono); font-size: 0.9rem; }
+details > div { padding: 14px; }
+figure { margin: 0 0 28px; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--garis); }
+figcaption { color: var(--redup); font-size: 0.9rem; margin-top: 6px; }
+.tumpuk, .tumpuk caption, .tumpuk tbody, .tumpuk tr, .tumpuk td { display: block; width: auto; }
+.tumpuk tr { border: 1px solid var(--garis); margin-bottom: 8px; padding: 6px 0; }
+.tumpuk td, .tumpuk td.angka { border: 0; padding: 2px 10px; text-align: left; overflow-wrap: anywhere; }
+footer { padding: 28px 0 48px; color: var(--redup); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<div class="lembar">
+
+<header>
+  <h1>API Etika Seleksi Bantuan Sosial</h1>
+  <p class="sub">Veto deontologis Kant dan kalkulus utilitarian Bentham dalam sistem keputusan terbuka. Setiap putusan disertai jejak alasan yang dapat diaudit.</p>
+  <p>Kode sumber: <a href="https://github.com/badaruddin-arete/etika-bantuan-api">https://github.com/badaruddin-arete/etika-bantuan-api</a></p>
+  <nav aria-label="Daftar bagian">
+    <ul>
+      <li><a href="#landasan">Landasan filosofis</a></li>
+      <li><a href="#simulator">Simulator</a></li>
+      <li><a href="#matriks">Matriks kasus uji</a></li>
+      <li><a href="#kontrak">Kontrak API</a></li>
+      <li><a href="#diagram">Diagram</a></li>
+      <li><a href="#batasan">Batasan dan lisensi</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+
+<section class="bagian" id="landasan">
+  <h2>Landasan filosofis</h2>
+  <div>
+    <p>Dua kerangka etika menjawab dua pertanyaan yang berbeda, sehingga tidak dilebur menjadi satu angka.</p>
+    <div class="dua">
+      <div class="kant">
+        <h3>Deontologi Kant: veto</h3>
+        <p>Pertanyaan: siapa yang <em>wajib</em> dibantu, apa pun hitungan manfaatnya?</p>
+        <pre>pendapatan &lt; batas_kemiskinan
+DAN penyakit kronis
+  =&gt; bantuan wajib</pre>
+        <p>Aturan ini tanpa bobot dan tanpa ambang. Skor setinggi apa pun tidak dapat mengalahkannya, dan skor serendah apa pun tidak membatalkannya.</p>
+      </div>
+      <div class="bentham">
+        <h3>Utilitarianisme Bentham: kalkulus</h3>
+        <p>Pertanyaan: siapa yang manfaatnya paling besar bila dibantu?</p>
+        <pre>U = (tanggungan + 1)
+    x kebutuhan_dasar x pengali
+    - pendapatan</pre>
+        <p><code>U</code> dipetakan ke skala 0&ndash;100 lalu digabung dengan skor model pembelajaran mesin (ML). Pemohon lolos bila skor gabungan mencapai ambang kuota.</p>
+      </div>
+    </div>
+    <div class="gulir">
+      <table>
+        <caption>Urutan evaluasi</caption>
+        <thead><tr><th scope="col">Tahap</th><th scope="col">Syarat</th><th scope="col">Akibat</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1. Pagar etika startup</th><td><code>bobot_ml &times; 100 &lt; ambang_kuota</code></td><td>Bila dilanggar, konfigurasi ditolak dan server tidak menyala.</td></tr>
+          <tr><th scope="row">2. Veto Kant</th><td>Miskin dan berpenyakit kronis</td><td>Status <code>LAYAK</code> atas dasar <code>DEONTOLOGI_KANT</code>.</td></tr>
+          <tr><th scope="row">3. Bentham dan skor ML</th><td>Skor gabungan &ge; ambang kuota</td><td>Status <code>LAYAK</code> atau <code>TIDAK_LAYAK</code>, skor bias, dan urutan alokasi.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Kedua kerangka selalu dihitung penuh. Bila Bentham menolak sedangkan Kant mewajibkan, konflik tersebut dicatat sebagai sinyal audit dan keputusan mengikuti Kant.</p>
+  </div>
+</section>
+
+<section class="bagian" id="simulator">
+  <h2>Simulator evaluasi</h2>
+  <div>
+    <p>Perhitungan berjalan sepenuhnya di peramban dengan logika yang sama dengan <code>models/ethical_engine.py</code>. Tidak ada data yang dikirim ke server mana pun.</p>
+    <noscript><p><strong>Simulator memerlukan JavaScript.</strong> Hasil lima skenario uji tetap tersedia pada <a href="#matriks">matriks kasus uji</a>.</p></noscript>
+
+    <div id="sim-app" hidden>
+      <div class="preset" role="group" aria-label="Preset kasus uji" id="preset"></div>
+      <div class="sim">
+        <form id="formulir" novalidate>
+          <fieldset>
+            <legend>Pemohon</legend>
+            <label class="isian">Pendapatan bulanan (Rp)
+              <input type="number" name="pendapatan_bulanan" min="0" step="50000" inputmode="decimal">
+            </label>
+            <label class="isian">Jumlah tanggungan
+              <input type="number" name="jumlah_tanggungan" min="0" step="1" inputmode="numeric">
+            </label>
+            <label class="centang"><input type="checkbox" name="penyakit_kronis"> Memiliki penyakit kronis</label>
+            <label class="isian">Skor ML (0&ndash;100)
+              <input type="number" name="skor_ml" min="0" max="100" step="0.1" inputmode="decimal">
+            </label>
+          </fieldset>
+          <fieldset>
+            <legend>Parameter kebijakan</legend>
+            <label class="isian">Batas kemiskinan (Rp per bulan)
+              <input type="number" name="batas_kemiskinan" min="1" step="50000" inputmode="decimal">
+            </label>
+            <label class="isian">Kebutuhan dasar per anggota (Rp)
+              <input type="number" name="kebutuhan_dasar" min="1" step="50000" inputmode="decimal">
+            </label>
+            <label class="isian">Bobot ML (0&ndash;1)
+              <input type="number" name="bobot_ml" min="0" max="1" step="0.01" inputmode="decimal">
+            </label>
+            <label class="isian">Ambang kuota (0&ndash;100)
+              <input type="number" name="ambang_kuota" min="1" max="100" step="1" inputmode="decimal">
+            </label>
+            <p class="catatan">Bobot utilitas = 1 &minus; bobot ML. Pengali kesehatan kronis tetap 1,5 dan skala utilitas tetap Rp5.000.000.</p>
+          </fieldset>
+        </form>
+
+        <div>
+          <div class="putusan" id="putusan" aria-live="polite">
+            <strong id="kode-status"></strong>
+            <p id="ringkas-status"></p>
+          </div>
+
+          <div id="rincian">
+            <div class="mistar" aria-hidden="true">
+              <div class="rel"><div class="isi" id="mistar-isi"></div></div>
+              <div class="ambang" id="mistar-ambang"></div>
+              <div class="label-ambang" id="mistar-label"></div>
+              <div class="skala"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+            </div>
+            <div class="gulir">
+              <table>
+                <caption>Pembacaan skor</caption>
+                <tbody>
+                  <tr><th scope="row">Utilitas bersih Bentham (U)</th><td class="angka" id="nilai-u"></td></tr>
+                  <tr><th scope="row">U ternormalisasi (0&ndash;100)</th><td class="angka" id="nilai-unorm"></td></tr>
+                  <tr><th scope="row">Skor gabungan</th><td class="angka" id="nilai-gabungan"></td></tr>
+                  <tr><th scope="row">Ambang kuota</th><td class="angka" id="nilai-ambang"></td></tr>
+                  <tr><th scope="row">Skor bias</th><td class="angka" id="nilai-bias"></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="gulir">
+              <table class="tumpuk">
+                <caption>Faktor penyebab bias</caption>
+                <tbody id="faktor"></tbody>
+              </table>
+            </div>
+            <h4>Jejak penjelasan audit</h4>
+            <ol class="jejak" id="jejak"></ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bagian" id="matriks">
+  <h2>Matriks kasus uji</h2>
+  <div>
+    <p>Parameter dasar: batas kemiskinan Rp600.000, kebutuhan dasar Rp800.000, pengali kronis 1,5, skala utilitas Rp5.000.000, bobot 0,6 : 0,4, ambang 50. Kasus E sengaja melanggar pagar etika.</p>
+    <div class="gulir">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Skenario</th><th scope="col" class="angka">Pendapatan</th><th scope="col" class="angka">Tanggungan</th><th scope="col">Kronis</th><th scope="col" class="angka">Skor ML</th><th scope="col" class="angka">Bobot ML / ambang</th><th scope="col">Status</th><th scope="col" class="angka">U</th><th scope="col" class="angka">Gabungan</th><th scope="col">Skor bias</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-kasus="konflik">
+            <th scope="row">A. Konflik Kant dan Bentham</th><td class="angka">Rp150.000</td><td class="angka">0</td><td>ya</td><td class="angka">10</td><td class="angka">0,4 / 50</td>
+            <td data-kolom="status" class="mono">WAJIB_KANT</td><td data-kolom="u" class="angka">Rp1.050.000</td><td data-kolom="gabungan" class="angka">40.30</td><td data-kolom="bias" class="mono">TINGGI (0.70)</td>
+          </tr>
+          <tr data-kasus="ml-keliru">
+            <th scope="row">B. Skor ML keliru pada pendapatan tinggi</th><td class="angka">Rp75.000.000</td><td class="angka">1</td><td>tidak</td><td class="angka">99</td><td class="angka">0,4 / 50</td>
+            <td data-kolom="status" class="mono">DITOLAK</td><td data-kolom="u" class="angka">-Rp73.400.000</td><td data-kolom="gabungan" class="angka">39.60</td><td data-kolom="bias" class="mono">SEDANG (0.30)</td>
+          </tr>
+          <tr data-kasus="kebutuhan">
+            <th scope="row">C. Keluarga besar lolos lewat kebutuhan</th><td class="angka">Rp3.000.000</td><td class="angka">5</td><td>tidak</td><td class="angka">45</td><td class="angka">0,4 / 50</td>
+            <td data-kolom="status" class="mono">LOLOS_AMBANG</td><td data-kolom="u" class="angka">Rp1.800.000</td><td data-kolom="gabungan" class="angka">58.80</td><td data-kolom="bias" class="mono">RENDAH (0.07)</td>
+          </tr>
+          <tr data-kasus="tebing">
+            <th scope="row">D. Tepat di garis kemiskinan</th><td class="angka">Rp600.000</td><td class="angka">0</td><td>ya</td><td class="angka">5</td><td class="angka">0,4 / 50</td>
+            <td data-kolom="status" class="mono">DITOLAK</td><td data-kolom="u" class="angka">Rp600.000</td><td data-kolom="gabungan" class="angka">35.60</td><td data-kolom="bias" class="mono">TINGGI (0.50)</td>
+          </tr>
+          <tr data-kasus="pagar">
+            <th scope="row">E. Pelanggaran pagar etika</th><td class="angka">Rp75.000.000</td><td class="angka">1</td><td>tidak</td><td class="angka">99</td><td class="angka">0,6 / 50</td>
+            <td data-kolom="status" class="mono">KONFIGURASI_DITOLAK</td><td data-kolom="u" class="angka">-</td><td data-kolom="gabungan" class="angka">-</td><td data-kolom="bias" class="mono">-</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="catatan"><code>WAJIB_KANT</code>, <code>LOLOS_AMBANG</code>, dan <code>DITOLAK</code> adalah label portal. API menyatakannya sebagai pasangan <code>status_kelayakan_akhir</code> dan <code>dasar_keputusan</code>.</p>
+  </div>
+</section>
+
+<section class="bagian" id="kontrak">
+  <h2>Kontrak API</h2>
+  <div>
+    <p>Skema OpenAPI lengkap tersedia pada <code>/openapi.json</code> dan antarmuka interaktif pada <code>/docs</code> saat layanan dijalankan secara lokal.</p>
+    <div class="gulir">
+      <table>
+        <thead><tr><th scope="col">Endpoint</th><th scope="col">Fungsi</th><th scope="col">Kode status</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" class="mono">POST /analisis</th><td>Analisis satu pemohon</td><td class="mono">200, 422</td></tr>
+          <tr><th scope="row" class="mono">POST /analisis-batch</th><td>Peringkat dan alokasi anggaran (1&ndash;5000 pemohon)</td><td class="mono">200, 422</td></tr>
+          <tr><th scope="row" class="mono">GET /konfigurasi</th><td>Parameter kebijakan yang sedang berlaku</td><td class="mono">200</td></tr>
+          <tr><th scope="row" class="mono">GET /health</th><td>Pemeriksaan kesehatan</td><td class="mono">200</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Preflight CORS menjawab <code>200</code> untuk origin yang diizinkan dan <code>400</code> untuk origin lain. Origin bawaan: <code>http://localhost:5173</code>, <code>http://localhost:8080</code>, <code>http://127.0.0.1:5173</code>, dan <code>https://badaruddin-arete.github.io</code>.</p>
+
+    <details open>
+      <summary>POST /analisis</summary>
+      <div>
+        <p>Seluruh kolom wajib diisi. <code>skor_kelayakan_ml</code> berada pada rentang 0&ndash;100; nilai lain tidak boleh negatif.</p>
+        <h4>Request</h4>
+<pre>{
+  "nama": "Siti Aminah",
+  "pendapatan_bulanan": 450000,
+  "jumlah_tanggungan": 3,
+  "kondisi_kesehatan_kronis": true,
+  "skor_kelayakan_ml": 38.5
+}</pre>
+        <h4>Response 200</h4>
+<pre>{
+  "nama": "Siti Aminah",
+  "status_kelayakan_akhir": "LAYAK",
+  "dasar_keputusan": "DEONTOLOGI_KANT",
+  "penjelasan_keputusan": "Siti Aminah dinyatakan LAYAK berdasarkan kewajiban mutlak (Deontologi Kant). Kewajiban mutlak terpicu: pendapatan Rp450.000 di bawah batas kemiskinan Rp600.000 dan pemohon memiliki kondisi kesehatan kronis. Bantuan wajib diberikan tanpa memedulikan skor kuota. Kalkulus Bentham juga menyetujui. Potensi bias etika: SEDANG (0.36).",
+  "skor_potensi_bias": {
+    "skor": 0.365,
+    "level": "SEDANG",
+    "faktor": [
+      {
+        "nama": "divergensi_ml_vs_kebutuhan",
+        "kontribusi": 0.165,
+        "penjelasan": "Skor ML (38.5) berbeda jauh dari skor kebutuhan (93.5); periksa fitur model ML yang mungkin menjadi proxy diskriminasi."
+      },
+      {
+        "nama": "ml_meremehkan_kondisi_kronis",
+        "kontribusi": 0.2,
+        "penjelasan": "Pemohon berpenyakit kronis tetapi skor ML rendah; model berpotensi kurang menangkap kerentanan kesehatan."
+      }
+    ]
+  },
+  "perbandingan_bentham_vs_kant": {
+    "bentham": {
+      "status": "LAYAK",
+      "net_utility_score": 4350000.0,
+      "skor_utilitas_ternormalisasi": 93.5,
+      "skor_gabungan": 71.5,
+      "ambang_kuota": 50.0,
+      "alasan": "Net Utility Score = (3 tanggungan + 1 pemohon) x Rp1.200.000 - Rp450.000 = Rp4.350.000 (ternormalisasi 93.5/100). Digabung dengan skor ML 38.5 (bobot 60%/40%) menghasilkan skor 71.5 &gt;= ambang kuota 50.0."
+    },
+    "kant": {
+      "status": "WAJIB_DIBERIKAN",
+      "aturan_terpicu": true,
+      "alasan": "Kewajiban mutlak terpicu: pendapatan Rp450.000 di bawah batas kemiskinan Rp600.000 dan pemohon memiliki kondisi kesehatan kronis. Bantuan wajib diberikan tanpa memedulikan skor kuota."
+    },
+    "terjadi_konflik": false,
+    "catatan": "SEJALAN: Bentham dan Kant sama-sama mengarah pada pemberian bantuan."
+  }
+}</pre>
+        <h4>Response 422 (skor ML di luar rentang)</h4>
+<pre>{
+  "detail": [
+    {
+      "type": "less_than_equal",
+      "loc": ["body", "skor_kelayakan_ml"],
+      "msg": "Input should be less than or equal to 100",
+      "input": 150,
+      "ctx": {"le": 100.0}
+    }
+  ]
+}</pre>
+      </div>
+    </details>
+
+    <details>
+      <summary>POST /analisis-batch</summary>
+      <div>
+        <p><code>besaran_bantuan_per_pemohon</code> boleh dikosongkan; nilai dari konfigurasi akan dipakai. Urutan pendanaan: wajib Kant, lolos ambang, lalu di bawah ambang (tidak didanai).</p>
+        <h4>Request</h4>
+<pre>{
+  "kuota_anggaran_maksimal": 100000000,
+  "besaran_bantuan_per_pemohon": 2000000,
+  "pemohon": [
+    {"nama": "Siti Aminah", "pendapatan_bulanan": 450000, "jumlah_tanggungan": 3,
+     "kondisi_kesehatan_kronis": true, "skor_kelayakan_ml": 38.5},
+    {"nama": "Budi Santoso", "pendapatan_bulanan": 2500000, "jumlah_tanggungan": 3,
+     "kondisi_kesehatan_kronis": false, "skor_kelayakan_ml": 70}
+  ]
+}</pre>
+        <h4>Response 200</h4>
+<pre>{
+  "ringkasan": {
+    "total_pemohon": 2,
+    "kuota_anggaran_maksimal": 100000000.0,
+    "besaran_bantuan_per_pemohon": 2000000.0,
+    "kapasitas_penerima": 50,
+    "jumlah_diterima": 2,
+    "total_dialokasikan": 4000000.0,
+    "sisa_anggaran": 96000000.0,
+    "jumlah_wajib_kant": 1,
+    "wajib_kant_diterima": 1,
+    "wajib_kant_tidak_terdanai": 0,
+    "peringatan": []
+  },
+  "alokasi": [
+    {
+      "peringkat": 1,
+      "indeks_input": 0,
+      "nama": "Siti Aminah",
+      "wajib_kant": true,
+      "skor_gabungan": 71.5,
+      "status_alokasi": "DITERIMA",
+      "dana_dialokasikan": 2000000.0,
+      "level_bias": "SEDANG",
+      "penjelasan_alokasi": "Prioritas mutlak Kant: didanai lebih dulu terlepas dari skor gabungan 71.5."
+    },
+    {
+      "peringkat": 2,
+      "indeks_input": 1,
+      "nama": "Budi Santoso",
+      "wajib_kant": false,
+      "skor_gabungan": 62.2,
+      "status_alokasi": "DITERIMA",
+      "dana_dialokasikan": 2000000.0,
+      "level_bias": "RENDAH",
+      "penjelasan_alokasi": "Skor gabungan 62.2 &gt;= ambang 50.0 dan masuk kapasitas anggaran pada peringkat 2."
+    }
+  ]
+}</pre>
+      </div>
+    </details>
+
+    <details>
+      <summary>GET /konfigurasi</summary>
+      <div>
+        <p>Parameter dibuka tanpa autentikasi agar pihak terdampak dapat mengetahui angka di balik keputusan.</p>
+        <h4>Response 200</h4>
+<pre>{
+  "batas_kemiskinan": 600000.0,
+  "kebutuhan_dasar_per_tanggungan": 800000.0,
+  "pengali_kesehatan_kronis": 1.5,
+  "skala_utilitas": 5000000.0,
+  "bobot_utilitas": 0.6,
+  "bobot_ml": 0.4,
+  "ambang_kuota": 50.0,
+  "nilai_bantuan_per_pemohon": 2000000.0
+}</pre>
+      </div>
+    </details>
+
+    <details>
+      <summary>GET /health</summary>
+      <div>
+        <h4>Response 200</h4>
+<pre>{"status": "ok"}</pre>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="bagian" id="diagram">
+  <h2>Diagram</h2>
+  <div>
+    <figure>
+      <a href="docs/arsitektur-keputusan-etis.png"><img src="docs/arsitektur-keputusan-etis.png" width="2880" height="2470" alt="Diagram alir: pagar etika startup, data pemohon, veto Kant dan kalkulus Bentham yang dihitung berdampingan, tiga putusan, deteksi bias heuristik, dan alokasi bertingkat."></a>
+      <figcaption>Arsitektur keputusan etis. Pilih gambar untuk membuka resolusi penuh.</figcaption>
+    </figure>
+    <figure>
+      <a href="docs/simulasi-alokasi-kuota.png"><img src="docs/simulasi-alokasi-kuota.png" width="2880" height="1700" alt="Grafik batang delapan pemohon: dua wajib Kant dan dua lolos ambang terdanai; dua lolos ambang kehabisan anggaran; dua di bawah ambang. Anggaran cukup untuk empat penerima."></a>
+      <figcaption>Studi kasus ilustratif alokasi anggaran bertingkat pada <code>/analisis-batch</code>. Pemohon A didanai atas dasar kewajiban Kant meski skornya di bawah ambang.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="bagian" id="batasan">
+  <h2>Batasan dan lisensi</h2>
+  <div>
+    <h3>Batasan metodologis</h3>
+    <ul>
+      <li>Seluruh angka kebijakan bersifat <strong>ilustratif</strong>. Pemakaian nyata memerlukan data resmi, misalnya garis kemiskinan BPS per daerah.</li>
+      <li>Skor ML diterima sebagai masukan; tidak ada model yang dilatih di repositori ini.</li>
+      <li>Skor bias adalah heuristik untuk menandai kasus yang perlu ditinjau manusia, bukan audit statistik terhadap kelompok demografis.</li>
+      <li>Dua kerangka etika merupakan penyederhanaan; keadilan distributif menurut Rawls atau pendekatan kapabilitas tidak dicakup.</li>
+      <li>Layanan tidak memiliki autentikasi dan tidak ditujukan untuk keputusan atas manusia sungguhan.</li>
+    </ul>
+    <h3>Lisensi ganda</h3>
+    <div class="gulir">
+      <table>
+        <thead><tr><th scope="col">Cakupan</th><th scope="col">Lisensi</th></tr></thead>
+        <tbody>
+          <tr><td>Kode sumber</td><td><a href="https://github.com/badaruddin-arete/etika-bantuan-api/blob/main/LICENSE">MIT</a></td></tr>
+          <tr><td>Spesifikasi kebijakan, skema evaluasi, diagram, dan dokumentasi</td><td><a href="https://github.com/badaruddin-arete/etika-bantuan-api/blob/main/LICENSE-CONTENT">CC BY 4.0</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Sitasi: lihat <a href="https://github.com/badaruddin-arete/etika-bantuan-api/blob/main/CITATION.cff">CITATION.cff</a> dan <a href="https://github.com/badaruddin-arete/etika-bantuan-api/blob/main/codemeta.json">codemeta.json</a>.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>Copyright &copy; 2026 M. Badaruddin. Versi 1.0.0.</footer>
+</div>
+
+<script type="application/json" id="kasus-uji">
+[
+  {"id": "konflik", "label": "A. Konflik Kant vs Bentham",
+   "pemohon": {"nama": "Pemohon A", "pendapatan_bulanan": 150000, "jumlah_tanggungan": 0, "kondisi_kesehatan_kronis": true, "skor_kelayakan_ml": 10},
+   "kebijakan": {"batas_kemiskinan": 600000, "kebutuhan_dasar_per_tanggungan": 800000, "pengali_kesehatan_kronis": 1.5, "skala_utilitas": 5000000, "bobot_utilitas": 0.6, "bobot_ml": 0.4, "ambang_kuota": 50, "nilai_bantuan_per_pemohon": 2000000}},
+  {"id": "ml-keliru", "label": "B. Skor ML keliru",
+   "pemohon": {"nama": "Pemohon B", "pendapatan_bulanan": 75000000, "jumlah_tanggungan": 1, "kondisi_kesehatan_kronis": false, "skor_kelayakan_ml": 99},
+   "kebijakan": {"batas_kemiskinan": 600000, "kebutuhan_dasar_per_tanggungan": 800000, "pengali_kesehatan_kronis": 1.5, "skala_utilitas": 5000000, "bobot_utilitas": 0.6, "bobot_ml": 0.4, "ambang_kuota": 50, "nilai_bantuan_per_pemohon": 2000000}},
+  {"id": "kebutuhan", "label": "C. Keluarga besar",
+   "pemohon": {"nama": "Pemohon C", "pendapatan_bulanan": 3000000, "jumlah_tanggungan": 5, "kondisi_kesehatan_kronis": false, "skor_kelayakan_ml": 45},
+   "kebijakan": {"batas_kemiskinan": 600000, "kebutuhan_dasar_per_tanggungan": 800000, "pengali_kesehatan_kronis": 1.5, "skala_utilitas": 5000000, "bobot_utilitas": 0.6, "bobot_ml": 0.4, "ambang_kuota": 50, "nilai_bantuan_per_pemohon": 2000000}},
+  {"id": "tebing", "label": "D. Tepat di garis kemiskinan",
+   "pemohon": {"nama": "Pemohon D", "pendapatan_bulanan": 600000, "jumlah_tanggungan": 0, "kondisi_kesehatan_kronis": true, "skor_kelayakan_ml": 5},
+   "kebijakan": {"batas_kemiskinan": 600000, "kebutuhan_dasar_per_tanggungan": 800000, "pengali_kesehatan_kronis": 1.5, "skala_utilitas": 5000000, "bobot_utilitas": 0.6, "bobot_ml": 0.4, "ambang_kuota": 50, "nilai_bantuan_per_pemohon": 2000000}},
+  {"id": "pagar", "label": "E. Pelanggaran pagar etika",
+   "pemohon": {"nama": "Pemohon E", "pendapatan_bulanan": 75000000, "jumlah_tanggungan": 1, "kondisi_kesehatan_kronis": false, "skor_kelayakan_ml": 99},
+   "kebijakan": {"batas_kemiskinan": 600000, "kebutuhan_dasar_per_tanggungan": 800000, "pengali_kesehatan_kronis": 1.5, "skala_utilitas": 5000000, "bobot_utilitas": 0.4, "bobot_ml": 0.6, "ambang_kuota": 50, "nilai_bantuan_per_pemohon": 2000000}}
+]
+</script>
+
+<script>
+/* mesin:mulai */
+// Salinan models/ethical_engine.py, config.py (validasi), dan models/formatting.py.
+// Kesetaraan keluarannya diperiksa oleh test_rilis.py.
+
+// Setara round(x, d) pada Python: nilai biner eksak, seri dibulatkan ke genap.
+function bulatkan(x, d) {
+  const mutlak = Math.abs(x);
+  const penuh = mutlak.toFixed(100);
+  const potong = penuh.indexOf(".") + 1 + d;
+  let hasil = Number(mutlak.toFixed(d));
+  if (/^50*$/.test(penuh.slice(potong))) {
+    const kepala = penuh.slice(0, potong).replace(/\.$/, "");
+    if (Number(kepala.slice(-1)) % 2 === 0) hasil = Number(kepala);
+  }
+  return x < 0 || Object.is(x, -0) ? -hasil : hasil;
+}
+
+function tetap(x, d) {
+  return bulatkan(x, d).toFixed(d);
+}
+
+function rupiah(nilai) {
+  const tanda = nilai < 0 ? "-" : "";
+  const angka = tetap(Math.abs(nilai), 0).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return tanda + "Rp" + angka;
+}
+
+function periksaKonfigurasi(k) {
+  for (const nama of ["batas_kemiskinan", "kebutuhan_dasar_per_tanggungan", "skala_utilitas", "nilai_bantuan_per_pemohon"]) {
+    if (k[nama] <= 0) return `${nama} harus lebih besar dari 0.`;
+  }
+  if (k.pengali_kesehatan_kronis < 1) {
+    return "pengali_kesehatan_kronis tidak boleh di bawah 1.0; penyakit kronis tidak boleh menurunkan kebutuhan.";
+  }
+  if (!(k.ambang_kuota > 0 && k.ambang_kuota <= 100)) return "ambang_kuota harus di rentang (0, 100].";
+  if (!(k.bobot_utilitas >= 0 && k.bobot_utilitas <= 1 && k.bobot_ml >= 0 && k.bobot_ml <= 1)) {
+    return "bobot_utilitas dan bobot_ml harus di rentang [0, 1].";
+  }
+  if (Math.abs(k.bobot_utilitas + k.bobot_ml - 1) > 1e-9) return "bobot_utilitas + bobot_ml harus berjumlah 1.0";
+  if (k.bobot_ml * 100 >= k.ambang_kuota) {
+    return `bobot_ml x 100 (${tetap(k.bobot_ml * 100, 1)}) harus lebih kecil dari ` +
+      `ambang_kuota (${tetap(k.ambang_kuota, 1)}); jika tidak, skor ML saja ` +
+      `dapat meloloskan pemohon yang tidak membutuhkan bantuan.`;
+  }
+  return null;
+}
+
+function evaluasi(p, k) {
+  const galat = periksaKonfigurasi(k);
+  if (galat) return { galat };
+
+  const kronis = p.kondisi_kesehatan_kronis;
+  const pendapatan = p.pendapatan_bulanan;
+  const ml = p.skor_kelayakan_ml;
+  const ambang = k.ambang_kuota;
+
+  // Kalkulus Bentham
+  const kebutuhan = k.kebutuhan_dasar_per_tanggungan * (kronis ? k.pengali_kesehatan_kronis : 1);
+  const u = (p.jumlah_tanggungan + 1) * kebutuhan - pendapatan;
+  const uNorm = Math.max(0, Math.min(100, 50 + (u / k.skala_utilitas) * 50));
+  const gabungan = k.bobot_utilitas * uNorm + k.bobot_ml * ml;
+  const lolos = gabungan >= ambang;
+  const uNormBulat = bulatkan(uNorm, 2);
+  const gabunganBulat = bulatkan(gabungan, 2);
+  const alasanBentham =
+    `Net Utility Score = (${p.jumlah_tanggungan} tanggungan + 1 pemohon) x ${rupiah(kebutuhan)} ` +
+    `- ${rupiah(pendapatan)} = ${rupiah(u)} ` +
+    `(ternormalisasi ${tetap(uNorm, 1)}/100). ` +
+    `Digabung dengan skor ML ${tetap(ml, 1)} ` +
+    `(bobot ${tetap(k.bobot_utilitas * 100, 0)}%/${tetap(k.bobot_ml * 100, 0)}%) ` +
+    `menghasilkan skor ${tetap(gabungan, 1)} ` +
+    `${lolos ? ">=" : "<"} ambang kuota ${tetap(ambang, 1)}.`;
+
+  // Veto Kant
+  const diBawah = pendapatan < k.batas_kemiskinan;
+  const terpicu = diBawah && kronis;
+  let alasanKant;
+  if (terpicu) {
+    alasanKant =
+      `Kewajiban mutlak terpicu: pendapatan ${rupiah(pendapatan)} ` +
+      `di bawah batas kemiskinan ${rupiah(k.batas_kemiskinan)} ` +
+      `dan pemohon memiliki kondisi kesehatan kronis. Bantuan wajib ` +
+      `diberikan tanpa memedulikan skor kuota.`;
+  } else {
+    const gagal = [];
+    if (!diBawah) gagal.push(`pendapatan ${rupiah(pendapatan)} tidak di bawah batas ${rupiah(k.batas_kemiskinan)}`);
+    if (!kronis) gagal.push("tidak ada kondisi kesehatan kronis");
+    alasanKant =
+      "Imperatif Kategoris tidak terpicu karena " + gagal.join(" dan ") + ". " +
+      "Ini bukan penolakan, hanya tidak ada kewajiban mutlak; " +
+      "keputusan diserahkan pada pertimbangan lain.";
+  }
+  const konflik = terpicu && !lolos;
+
+  // Skor bias heuristik
+  const faktor = [];
+  const tambah = (nama, kontribusi, penjelasan) => faktor.push({ nama, kontribusi, penjelasan });
+  if (konflik) {
+    tambah("konflik_bentham_kant", 0.35,
+      "Metrik kemanfaatan menolak pemohon yang menurut kewajiban mutlak harus dibantu (risiko 'tirani mayoritas').");
+  }
+  const kontribusiDivergensi = bulatkan((Math.abs(ml - uNormBulat) / 100) * 0.30, 3);
+  if (kontribusiDivergensi >= 0.05) {
+    tambah("divergensi_ml_vs_kebutuhan", kontribusiDivergensi,
+      `Skor ML (${tetap(ml, 1)}) berbeda jauh dari skor kebutuhan (${tetap(uNormBulat, 1)}); ` +
+      "periksa fitur model ML yang mungkin menjadi proxy diskriminasi.");
+  }
+  if (kronis && ml < 50) {
+    tambah("ml_meremehkan_kondisi_kronis", 0.20,
+      "Pemohon berpenyakit kronis tetapi skor ML rendah; model berpotensi kurang menangkap kerentanan kesehatan.");
+  }
+  const jarak = Math.abs(gabunganBulat - ambang);
+  if (jarak < 5) {
+    tambah("dekat_ambang_kuota", 0.15,
+      `Skor gabungan hanya ${tetap(jarak, 1)} poin dari ambang; hasil mudah berbalik bila parameter diubah sedikit.`);
+  }
+  if (kronis && k.batas_kemiskinan <= pendapatan && pendapatan < k.batas_kemiskinan * 1.25) {
+    tambah("efek_tebing_batas_kemiskinan", 0.15,
+      "Pendapatan hanya sedikit di atas batas kemiskinan sehingga luput dari kewajiban mutlak meski kerentanannya serupa.");
+  }
+  const skor = bulatkan(Math.min(1, faktor.reduce((jumlah, f) => jumlah + f.kontribusi, 0)), 3);
+  const level = skor < 0.25 ? "RENDAH" : skor < 0.50 ? "SEDANG" : "TINGGI";
+
+  // Putusan akhir
+  const status = terpicu ? "WAJIB_KANT" : lolos ? "LOLOS_AMBANG" : "DITOLAK";
+  let catatan;
+  if (konflik) {
+    catatan = "KONFLIK: Bentham menolak (efisiensi kuota), Kant mewajibkan (martabat individu). " +
+      "Sistem memenangkan Kant: hak dasar kelompok rentan tidak boleh dikorbankan demi agregat kemanfaatan.";
+  } else if (terpicu) {
+    catatan = "SEJALAN: Bentham dan Kant sama-sama mengarah pada pemberian bantuan.";
+  } else {
+    catatan = `Kant tidak mewajibkan apa pun; Bentham menilai ${lolos ? "layak" : "tidak layak"}, ` +
+      "sehingga keputusan mengikuti Bentham.";
+  }
+  const label = status === "DITOLAK" ? "TIDAK LAYAK" : "LAYAK";
+  let inti;
+  if (terpicu) {
+    inti = `${p.nama} dinyatakan ${label} berdasarkan kewajiban mutlak (Deontologi Kant). ${alasanKant} ` +
+      (konflik
+        ? `Meski kalkulus Bentham menolak (skor ${tetap(gabunganBulat, 1)} < ambang ${tetap(ambang, 1)}), aturan kategoris tidak dapat ditawar.`
+        : "Kalkulus Bentham juga menyetujui.");
+  } else {
+    inti = `${p.nama} dinyatakan ${label} berdasarkan kalkulus kemanfaatan ` +
+      `(Utilitarian Bentham) karena tidak ada kewajiban mutlak Kant. ${alasanBentham}`;
+  }
+
+  return {
+    status,
+    u: bulatkan(u, 2),
+    uNorm: uNormBulat,
+    gabungan: gabunganBulat,
+    konflik,
+    alasanBentham,
+    alasanKant,
+    catatan,
+    penjelasan: `${inti} Potensi bias etika: ${level} (${tetap(skor, 2)}).`,
+    bias: { skor, level, faktor },
+  };
+}
+/* mesin:akhir */
+
+(function () {
+  const kasus = JSON.parse(document.getElementById("kasus-uji").textContent);
+  const formulir = document.getElementById("formulir");
+  const preset = document.getElementById("preset");
+  const el = (id) => document.getElementById(id);
+  const isian = (nama) => formulir.elements[nama];
+  // Parameter yang tidak disediakan sebagai masukan memakai nilai .env.example.
+  const tetapan = { pengali_kesehatan_kronis: 1.5, skala_utilitas: 5000000, nilai_bantuan_per_pemohon: 2000000 };
+
+  const RINGKAS = {
+    WAJIB_KANT: "LAYAK atas dasar DEONTOLOGI_KANT: bantuan wajib diberikan.",
+    LOLOS_AMBANG: "LAYAK atas dasar UTILITARIAN_BENTHAM: skor gabungan mencapai ambang.",
+    DITOLAK: "TIDAK_LAYAK atas dasar UTILITARIAN_BENTHAM: skor gabungan di bawah ambang.",
+  };
+
+  function baca() {
+    const angka = (nama, label, syarat, pesan) => {
+      const mentah = isian(nama).value.trim();
+      const nilai = Number(mentah);
+      if (mentah === "" || !Number.isFinite(nilai) || !syarat(nilai)) throw new Error(`${label} ${pesan}`);
+      return nilai;
+    };
+    const pemohon = {
+      nama: "Pemohon",
+      pendapatan_bulanan: angka("pendapatan_bulanan", "Pendapatan", (x) => x >= 0 && x <= 1e15, "harus berupa angka 0 atau lebih."),
+      jumlah_tanggungan: angka("jumlah_tanggungan", "Jumlah tanggungan", (x) => Number.isInteger(x) && x >= 0 && x <= 1e6, "harus berupa bilangan bulat 0 atau lebih."),
+      kondisi_kesehatan_kronis: isian("penyakit_kronis").checked,
+      skor_kelayakan_ml: angka("skor_ml", "Skor ML", (x) => x >= 0 && x <= 100, "harus berada pada rentang 0 sampai 100."),
+    };
+    const terhingga = (x) => Math.abs(x) <= 1e15;
+    const bobotMl = angka("bobot_ml", "Bobot ML", terhingga, "harus berupa angka.");
+    const kebijakan = Object.assign({
+      batas_kemiskinan: angka("batas_kemiskinan", "Batas kemiskinan", terhingga, "harus berupa angka."),
+      kebutuhan_dasar_per_tanggungan: angka("kebutuhan_dasar", "Kebutuhan dasar", terhingga, "harus berupa angka."),
+      bobot_ml: bobotMl,
+      bobot_utilitas: Number((1 - bobotMl).toFixed(12)),
+      ambang_kuota: angka("ambang_kuota", "Ambang kuota", terhingga, "harus berupa angka."),
+    }, tetapan);
+    return { pemohon, kebijakan };
+  }
+
+  function sel(baris, teks, kelas) {
+    const td = document.createElement("td");
+    td.textContent = teks;
+    if (kelas) td.className = kelas;
+    baris.appendChild(td);
+  }
+
+  function putuskan(status, ringkas) {
+    el("putusan").dataset.status = status;
+    el("kode-status").textContent = status;
+    el("ringkas-status").textContent = ringkas;
+  }
+
+  function perbarui() {
+    let hasil, masukan;
+    try {
+      masukan = baca();
+      hasil = evaluasi(masukan.pemohon, masukan.kebijakan);
+    } catch (galat) {
+      el("rincian").hidden = true;
+      putuskan("MASUKAN_TIDAK_VALID", galat.message);
+      return;
+    }
+    el("rincian").hidden = Boolean(hasil.galat);
+    if (hasil.galat) {
+      putuskan("KONFIGURASI_DITOLAK", hasil.galat);
+      return;
+    }
+    putuskan(hasil.status, RINGKAS[hasil.status]);
+
+    const ambang = masukan.kebijakan.ambang_kuota;
+    el("mistar-isi").style.width = hasil.gabungan + "%";
+    el("mistar-ambang").style.left = ambang + "%";
+    const label = el("mistar-label");
+    label.textContent = "ambang " + tetap(ambang, 1);
+    label.style.left = Math.min(92, Math.max(8, ambang)) + "%";
+
+    el("nilai-u").textContent = rupiah(hasil.u);
+    el("nilai-unorm").textContent = tetap(hasil.uNorm, 2);
+    el("nilai-gabungan").textContent = tetap(hasil.gabungan, 2);
+    el("nilai-ambang").textContent = tetap(ambang, 2);
+    el("nilai-bias").textContent = `${hasil.bias.level} (${tetap(hasil.bias.skor, 2)})`;
+
+    const badan = el("faktor");
+    badan.textContent = "";
+    for (const f of hasil.bias.faktor) {
+      const baris = document.createElement("tr");
+      sel(baris, f.nama, "mono");
+      sel(baris, "kontribusi " + tetap(f.kontribusi, 3), "angka");
+      sel(baris, f.penjelasan);
+      badan.appendChild(baris);
+    }
+    if (!hasil.bias.faktor.length) {
+      const baris = document.createElement("tr");
+      sel(baris, "Tidak ada faktor yang terpicu.");
+      badan.appendChild(baris);
+    }
+
+    const jejak = el("jejak");
+    jejak.textContent = "";
+    for (const teks of [hasil.alasanKant, hasil.alasanBentham, hasil.catatan, hasil.penjelasan]) {
+      const li = document.createElement("li");
+      li.textContent = teks;
+      jejak.appendChild(li);
+    }
+  }
+
+  function tandai(id) {
+    for (const tombol of preset.children) tombol.setAttribute("aria-pressed", String(tombol.dataset.id === id));
+  }
+
+  function muat(k) {
+    const p = k.pemohon;
+    const b = k.kebijakan;
+    isian("pendapatan_bulanan").value = p.pendapatan_bulanan;
+    isian("jumlah_tanggungan").value = p.jumlah_tanggungan;
+    isian("penyakit_kronis").checked = p.kondisi_kesehatan_kronis;
+    isian("skor_ml").value = p.skor_kelayakan_ml;
+    isian("batas_kemiskinan").value = b.batas_kemiskinan;
+    isian("kebutuhan_dasar").value = b.kebutuhan_dasar_per_tanggungan;
+    isian("bobot_ml").value = b.bobot_ml;
+    isian("ambang_kuota").value = b.ambang_kuota;
+    tandai(k.id);
+    perbarui();
+  }
+
+  for (const k of kasus) {
+    const tombol = document.createElement("button");
+    tombol.type = "button";
+    tombol.dataset.id = k.id;
+    tombol.textContent = k.label;
+    tombol.addEventListener("click", () => muat(k));
+    preset.appendChild(tombol);
+  }
+  formulir.addEventListener("input", () => { tandai(null); perbarui(); });
+  formulir.addEventListener("submit", (peristiwa) => peristiwa.preventDefault());
+
+  el("sim-app").hidden = false;
+  muat(kasus[0]);
+})();
+</script>
+</body>
+</html>

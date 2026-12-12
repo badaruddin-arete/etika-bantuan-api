@@ -1,0 +1,39 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "API Etika Seleksi Bantuan Sosial: Veto Deontologis Kant dan Kalkulus Utilitarian Bentham dalam Sistem Keputusan Terbuka",
+  "description": "Perangkat lunak riset berbasis FastAPI yang mengevaluasi seleksi penerima bantuan sosial melalui dua kerangka etika: kalkulus utilitarian Bentham dan kewajiban deontologis Kant yang berkedudukan sebagai veto. Setiap keputusan disertai penjelasan yang dapat diaudit dan skor potensi bias heuristik. Konfigurasi yang memungkinkan skor model pembelajaran mesin meloloskan pemohon tanpa dukungan kebutuhan ditolak saat startup. Angka kebijakan bersifat ilustratif. Kode sumber berlisensi MIT; spesifikasi kebijakan, skema evaluasi, diagram, dan dokumentasi berlisensi CC BY 4.0.",
+  "version": "1.0.0",
+  "datePublished": "2026-12-12",
+  "codeRepository": "https://github.com/badaruddin-arete/etika-bantuan-api",
+  "url": "https://badaruddin-arete.github.io/etika-bantuan-api/",
+  "license": [
+    "https://spdx.org/licenses/MIT",
+    "https://spdx.org/licenses/CC-BY-4.0"
+  ],
+  "author": [
+    {
+      "@type": "Person",
+      "givenName": "M.",
+      "familyName": "Badaruddin"
+    }
+  ],
+  "keywords": [
+    "algorithmic-governance",
+    "computational-ethics",
+    "deontology",
+    "utilitarianism",
+    "explainable-ai",
+    "social-assistance",
+    "fastapi"
+  ],
+  "programmingLanguage": "Python",
+  "runtimePlatform": "Python 3.13",
+  "softwareRequirements": [
+    "fastapi",
+    "uvicorn",
+    "pydantic",
+    "python-dotenv"
+  ],
+  "inLanguage": "id"
+}

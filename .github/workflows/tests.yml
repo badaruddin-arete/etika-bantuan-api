@@ -1,0 +1,35 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - name: Periksa artefak rilis
+        run: |
+          status=0
+          for berkas in \
+            _site/index.html \
+            CITATION.cff \
+            codemeta.json \
+            LICENSE-CONTENT \
+            docs/arsitektur-keputusan-etis.png \
+            docs/simulasi-alokasi-kuota.png
+          do
+            if [ ! -s "$berkas" ]; then
+              echo "::error::Berkas hilang atau kosong: $berkas"
+              status=1
+            fi
+          done
+          exit $status

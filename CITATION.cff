@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+message: "Gunakan metadata berikut untuk menyitasi perangkat lunak ini."
+title: "API Etika Seleksi Bantuan Sosial: Veto Deontologis Kant dan Kalkulus Utilitarian Bentham dalam Sistem Keputusan Terbuka"
+type: software
+authors:
+  - family-names: "Badaruddin"
+    given-names: "M."
+version: "1.0.0"
+date-released: "2026-12-12"
+repository-code: "https://github.com/badaruddin-arete/etika-bantuan-api"
+url: "https://badaruddin-arete.github.io/etika-bantuan-api/"
+license: MIT
+abstract: >-
+  Perangkat lunak riset berbasis FastAPI yang mengevaluasi seleksi penerima
+  bantuan sosial melalui dua kerangka etika: kalkulus utilitarian Bentham dan
+  kewajiban deontologis Kant yang berkedudukan sebagai veto. Setiap keputusan
+  disertai penjelasan yang dapat diaudit dan skor potensi bias heuristik.
+  Konfigurasi yang memungkinkan skor model pembelajaran mesin meloloskan
+  pemohon tanpa dukungan kebutuhan ditolak saat startup. Angka kebijakan
+  bersifat ilustratif. Kode sumber berlisensi MIT; spesifikasi kebijakan, skema
+  evaluasi, diagram, dan dokumentasi berlisensi CC BY 4.0.
+keywords:
+  - algorithmic-governance
+  - computational-ethics
+  - deontology
+  - utilitarianism
+  - explainable-ai
+  - social-assistance
+  - fastapi
+preferred-citation:
+  type: software
+  title: "API Etika Seleksi Bantuan Sosial: Veto Deontologis Kant dan Kalkulus Utilitarian Bentham dalam Sistem Keputusan Terbuka"
+  authors:
+    - family-names: "Badaruddin"
+      given-names: "M."
+  version: "1.0.0"
+  year: 2026
+  date-released: "2026-12-12"
+  repository-code: "https://github.com/badaruddin-arete/etika-bantuan-api"
+  url: "https://badaruddin-arete.github.io/etika-bantuan-api/"
+  license: MIT
